@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emberfall — Ashes of the Ninth Bell</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#e8b34b;--ember:#ff7a3c;--blood:#e5484d;--parch:#f3e5c3;--ink:#171019;--panel:#241a2e;--panel2:#2f2138;--teal:#39c2a5;--violet:#9b6bff}
+body{background:#0d0912;color:var(--parch);font-family:Georgia,'Times New Roman',serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 50% -10%,#4a2340 0,transparent 60%),radial-gradient(700px 420px at 85% 110%,#3a1c10 0,transparent 60%),linear-gradient(#171021,#0d0912);z-index:-2}
+.embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--ember);opacity:.7;animation:rise linear infinite;box-shadow:0 0 8px var(--ember)}
+@keyframes rise{to{transform:translateY(-105vh) translateX(40px);opacity:0}}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid #4a3555;background:rgba(20,12,28,.85);position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.logo{font-size:24px;letter-spacing:3px;color:var(--gold);text-shadow:0 0 18px #e8b34b66}
+.logo small{display:block;font-size:10px;letter-spacing:4px;color:#c9a86a}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
+.stats b{color:#fff}
+.hpbar{width:150px;height:14px;background:#3a1420;border:1px solid #7a2b3a;border-radius:8px;overflow:hidden;display:inline-block;vertical-align:middle}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#e5484d,#ff8a5c);transition:width .4s}
+button{font-family:inherit;cursor:pointer;background:linear-gradient(#4a2c5a,#33203f);color:var(--parch);border:1px solid var(--gold);border-radius:8px;padding:8px 16px;font-size:15px;transition:.15s}
+button:hover:not(:disabled){filter:brightness(1.35);transform:translateY(-1px)}
+button:disabled{opacity:.4;cursor:default}
+.bigbtn{font-size:20px;padding:14px 42px;background:linear-gradient(#8a4b16,#5e2f0e);letter-spacing:2px}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.screen{animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+h1.title{font-size:64px;text-align:center;color:var(--gold);letter-spacing:8px;margin-top:6vh;text-shadow:0 0 40px #ff7a3c88,0 4px 0 #5e2f0e}
+.subtitle{text-align:center;letter-spacing:6px;color:#d8b98a;margin:8px 0 22px}
+.lore{max-width:640px;margin:0 auto 26px;text-align:center;line-height:1.65;color:#e6d3ae;font-style:italic}
+.center{text-align:center}
+.seedbox{margin:16px auto;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+input{background:#1c1226;color:var(--parch);border:1px solid #6b4d7a;border-radius:8px;padding:9px 12px;font-family:inherit;font-size:15px;width:170px;text-align:center}
+.howto{max-width:760px;margin:30px auto;background:rgba(36,26,46,.8);border:1px solid #4a3555;border-radius:14px;padding:18px 24px;line-height:1.7;font-size:15px}
+.howto h3{color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+kbd{background:#171019;border:1px solid #6b4d7a;border-bottom-width:3px;border-radius:5px;padding:0 7px;font-family:inherit}
+/* map */
+.mapwrap{position:relative;margin:10px auto;max-width:820px}
+.maprow{display:flex;justify-content:center;gap:64px;margin:7px 0;position:relative}
+.node{width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#4a3560,#241a2e);border:2px solid #6b4d7a;position:relative;z-index:2;color:var(--parch)}
+.node small{font-size:9px;letter-spacing:1px}
+.node.avail{border-color:var(--gold);box-shadow:0 0 18px #e8b34b88;animation:pulse 1.4s infinite;cursor:pointer}
+.node.avail:hover{transform:scale(1.14)}
+.node.done{opacity:.35;border-color:var(--teal)}
+.node.boss{width:86px;height:86px;font-size:38px;border-color:var(--blood);background:radial-gradient(circle at 35% 30%,#6a1f2e,#2a0f18)}
+@keyframes pulse{50%{box-shadow:0 0 30px #e8b34bcc}}
+svg.edges{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.legend{text-align:center;color:#c9a86a;font-size:14px;margin:8px}
+h2.screenhead{text-align:center;color:var(--gold);letter-spacing:4px;font-size:30px;margin:14px 0 4px}
+.subhead{text-align:center;color:#c9a86a;margin-bottom:14px;font-style:italic}
+/* combat */
+.arena{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;min-height:300px;padding:10px 6px;background:linear-gradient(transparent 62%,rgba(90,50,20,.35));border-bottom:3px solid #4a2c18;border-radius:12px}
+.hero,.enemy{text-align:center;position:relative;width:190px}
+.portrait{font-size:104px;line-height:1.15;filter:drop-shadow(0 14px 18px #000);display:inline-block;animation:bob 2.6s ease-in-out infinite}
+.enemy .portrait{animation-delay:.7s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.enemy.targetable .portrait{cursor:pointer;filter:drop-shadow(0 0 22px var(--blood))}
+.enemy.hit .portrait,.hero.hit .portrait{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+.ename{font-size:18px;color:#fff;letter-spacing:1px}
+.intent{display:inline-block;background:#3a1420;border:1px solid var(--blood);color:#ffb3b5;border-radius:20px;padding:2px 12px;font-size:14px;margin:4px 0}
+.intent.buff{background:#12352c;border-color:var(--teal);color:#a7ecd9}
+.pips{font-size:13px;min-height:20px}
+.pip{display:inline-block;background:#2f2138;border:1px solid #6b4d7a;border-radius:12px;padding:1px 9px;margin:1px}
+.pip.block{background:#17324a;border-color:#4aa3e8;color:#bfe0ff}
+.pip.bad{background:#3a1420;border-color:var(--blood);color:#ffb3b5}
+.pip.good{background:#12352c;border-color:var(--teal);color:#a7ecd9}
+.enemies{display:flex;gap:26px;justify-content:center;flex:1;flex-wrap:wrap}
+.floatnum{position:absolute;left:50%;top:8%;font-size:34px;font-weight:bold;color:#ffd76a;text-shadow:0 2px 6px #000;animation:floatup 1s forwards;pointer-events:none;z-index:5}
+.floatnum.hurt{color:#ff6b6b}.floatnum.heal{color:#7be495}
+@keyframes floatup{to{transform:translateY(-64px);opacity:0}}
+.combatbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0;flex-wrap:wrap}
+.energy{font-size:22px;color:var(--gold)}
+.energy .orb{display:inline-block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 55%,#8a5a10);margin-right:4px;box-shadow:0 0 14px #e8b34baa;vertical-align:middle}
+.energy .orb.off{background:#3a2c44;box-shadow:none}
+.piles{font-size:14px;color:#c9a86a}
+.potions{display:flex;gap:8px}
+.potion{font-size:22px;padding:5px 11px}
+.log{background:rgba(20,12,28,.8);border:1px solid #4a3555;border-radius:10px;padding:8px 14px;height:74px;overflow-y:auto;font-size:14px;line-height:1.5;color:#d8c49a}
+.hand{display:flex;justify-content:center;gap:12px;margin:16px 0 8px;flex-wrap:wrap;min-height:212px}
+.card{width:158px;height:212px;border-radius:14px;padding:10px;position:relative;cursor:pointer;transition:.16s;border:2px solid #8a6a3a;background:linear-gradient(165deg,#3d2a4d,#241a2e 60%);box-shadow:0 8px 20px #000a;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-14px) scale(1.05);z-index:4}
+.card.selected{transform:translateY(-18px) scale(1.06);border-color:var(--blood);box-shadow:0 0 24px #e5484d99}
+.card.unplayable{filter:grayscale(.75) brightness(.65);cursor:default}
+.card .cost{position:absolute;top:-10px;left:-10px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 55%,#8a5a10);color:#3a2405;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center;border:2px solid #fff3}
+.card .cname{font-size:16px;color:#fff;text-align:center;letter-spacing:.5px;min-height:38px}
+.card .cart{font-size:52px;text-align:center;line-height:1.25;background:radial-gradient(circle,#ffffff14,transparent 70%);border-radius:10px}
+.card .ctype{text-align:center;font-size:11px;letter-spacing:3px;color:#c9a86a;text-transform:uppercase}
+.card .ctext{font-size:13.5px;line-height:1.4;text-align:center;margin-top:5px;color:#f0dfba}
+.card.attack{border-color:#b04a4a}.card.skill{border-color:#4a7ab0}.card.power{border-color:var(--violet)}
+.card.rare{box-shadow:0 0 18px #e8b34b77,0 8px 20px #000a}
+.card .key{position:absolute;bottom:6px;right:9px;color:#8a7595;font-size:12px}
+/* reward / panels */
+.choices{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.choices .card{width:180px;height:248px}
+.panel{background:rgba(36,26,46,.88);border:1px solid #6b4d7a;border-radius:16px;padding:24px;max-width:720px;margin:22px auto;line-height:1.65}
+.panel h3{color:var(--gold);letter-spacing:2px;margin-bottom:8px}
+.optbtn{display:block;width:100%;text-align:left;margin:10px 0;padding:13px 18px;font-size:16px}
+.shopgrid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.relics{display:flex;gap:6px;flex-wrap:wrap}
+.relic{background:#2f2138;border:1px solid var(--gold);border-radius:20px;padding:2px 11px;font-size:13px;cursor:help}
+.deckgrid{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0;max-height:56vh;overflow-y:auto;padding:6px}
+.deckgrid .card{width:128px;height:172px;cursor:default}
+.deckgrid .card .cart{font-size:36px}.deckgrid .card .ctext{font-size:12px}.deckgrid .card .cname{font-size:14px;min-height:32px}
+.modal{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+.modalbox{background:var(--panel);border:1px solid var(--gold);border-radius:16px;max-width:900px;width:100%;max-height:90vh;overflow-y:auto;padding:22px}
+.endtitle{font-size:58px;text-align:center;letter-spacing:6px;margin-top:8vh}
+.win{color:var(--gold);text-shadow:0 0 40px #e8b34b88}.lose{color:var(--blood);text-shadow:0 0 40px #e5484d88}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#2f2138;border:1px solid var(--gold);border-radius:12px;padding:10px 22px;z-index:60;font-size:16px;box-shadow:0 10px 30px #000;animation:fade .3s}
+@media(max-width:720px){h1.title{font-size:40px}.portrait{font-size:72px}.hero,.enemy{width:130px}.card{width:132px;height:190px}.maprow{gap:30px}}
+</style></head><body>
+<div class="embers" id="embers"></div>
+<header><div class="logo">EMBERFALL<small>ASHES OF THE NINTH BELL</small></div>
+<div class="stats" id="topstats"></div>
+<div style="display:flex;gap:8px"><button id="deckbtn">Deck</button><button id="mutebtn">Sound: on</button></div></header>
+<main id="app"></main>
+<div id="overlay"></div>
+<script>
+"use strict";
+/* Emberfall: a seeded roguelike deckbuilder. One file, no assets. */
+const $=s=>document.querySelector(s);
+const app=$("#app"),overlay=$("#overlay");
+for(let i=0;i<26;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.animationDuration=6+Math.random()*9+"s";e.style.animationDelay=-Math.random()*10+"s";$("#embers").appendChild(e)}
+/* ---------- audio ---------- */
+let AC=null,muted=false;
+function beep(f,d,type,g){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type||"triangle";o.frequency.value=f;v.gain.setValueAtTime(g||.07,AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.15));o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}catch(e){}}
+const sfx={play:()=>beep(520,.12),hit:()=>beep(150,.18,"sawtooth",.09),block:()=>beep(300,.14,"square",.05),coin:()=>{beep(880,.1);setTimeout(()=>beep(1320,.14),70)},heal:()=>beep(660,.25,"sine",.08),die:()=>beep(90,.5,"sawtooth",.1),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*130))};
+$("#mutebtn").onclick=()=>{muted=!muted;$("#mutebtn").textContent="Sound: "+(muted?"off":"on")};
+/* ---------- rng ---------- */
+function hashSeed(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+let rngState=1;
+function rnd(){rngState|=0;rngState=rngState+0x6D2B79F5|0;let t=Math.imul(rngState^rngState>>>15,1|rngState);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------- card pool ---------- */
+/* fx fields: dmg,hits,block,draw,energy,heal,str,vuln,weak,poison,selfDmg,exhaust,aoe,retainBlock,thorn,regen,ritual,blockPerCard */
+const CARDS={
+ strike:{name:"Strike",cost:1,type:"attack",art:"⚔",rar:"starter",fx:{dmg:6},up:{dmg:9},text:"Deal {dmg} damage."},
+ defend:{name:"Defend",cost:1,type:"skill",art:"🛡",rar:"starter",fx:{block:5},up:{block:8},text:"Gain {block} Block."},
+ bash:{name:"Bell Bash",cost:2,type:"attack",art:"🔔",rar:"starter",fx:{dmg:8,vuln:2},up:{dmg:11,vuln:3},text:"Deal {dmg} damage. Apply {vuln} Vulnerable."},
+ cleave:{name:"Cleave",cost:1,type:"attack",art:"🪓",rar:"common",fx:{dmg:7,aoe:1},up:{dmg:10},text:"Deal {dmg} damage to ALL enemies."},
+ pommel:{name:"Pommel Strike",cost:1,type:"attack",art:"🤜",rar:"common",fx:{dmg:6,draw:1},up:{dmg:8,draw:2},text:"Deal {dmg} damage. Draw {draw}."},
+ twin:{name:"Twin Fangs",cost:1,type:"attack",art:"🗡",rar:"common",fx:{dmg:4,hits:2},up:{dmg:5},text:"Deal {dmg} damage twice."},
+ ironwave:{name:"Iron Wave",cost:1,type:"attack",art:"🌊",rar:"common",fx:{dmg:5,block:5},up:{dmg:7,block:7},text:"Deal {dmg} damage. Gain {block} Block."},
+ shrug:{name:"Shrug It Off",cost:1,type:"skill",art:"🧥",rar:"common",fx:{block:8,draw:1},up:{block:11},text:"Gain {block} Block. Draw {draw}."},
+ inflame:{name:"Inflame",cost:1,type:"power",art:"🔥",rar:"uncommon",fx:{str:2},up:{str:3},text:"Gain {str} Strength."},
+ uppercut:{name:"Uppercut",cost:2,type:"attack",art:"👊",rar:"uncommon",fx:{dmg:12,weak:1,vuln:1},up:{dmg:15,weak:2,vuln:2},text:"Deal {dmg} damage. Apply {weak} Weak and {vuln} Vulnerable."},
+ whirl:{name:"Whirlwind",cost:2,type:"attack",art:"🌀",rar:"uncommon",fx:{dmg:5,hits:2,aoe:1},up:{dmg:7},text:"Deal {dmg} damage to ALL enemies twice."},
+ entrench:{name:"Entrench",cost:1,type:"skill",art:"🏰",rar:"uncommon",fx:{blockPerCard:2},up:{blockPerCard:3},text:"Gain {blockPerCard} Block for each card in hand."},
+ bloodlet:{name:"Bloodletting",cost:0,type:"skill",art:"🩸",rar:"uncommon",fx:{selfDmg:3,energy:2},up:{energy:3},text:"Lose {selfDmg} HP. Gain {energy} Energy."},
+ venom:{name:"Venom Dart",cost:1,type:"attack",art:"🎯",rar:"common",fx:{dmg:3,poison:4},up:{poison:6},text:"Deal {dmg} damage. Apply {poison} Poison."},
+ toxic:{name:"Toxic Cloud",cost:2,type:"skill",art:"☣",rar:"uncommon",fx:{poison:5,aoe:1},up:{poison:7},text:"Apply {poison} Poison to ALL enemies."},
+ blur:{name:"Blur",cost:1,type:"skill",art:"💨",rar:"uncommon",fx:{block:6,retainBlock:1},up:{block:9},text:"Gain {block} Block. Block is not lost next turn."},
+ offering:{name:"Offering",cost:0,type:"skill",art:"🕯",rar:"rare",fx:{selfDmg:6,energy:2,draw:3,exhaust:1},up:{draw:5},text:"Lose {selfDmg} HP. Gain {energy} Energy. Draw {draw}. Exhaust."},
+ bludgeon:{name:"Bludgeon",cost:3,type:"attack",art:"🔨",rar:"rare",fx:{dmg:30},up:{dmg:40},text:"Deal {dmg} damage."},
+ demon:{name:"Demon Form",cost:3,type:"power",art:"😈",rar:"rare",fx:{ritual:2},up:{ritual:3},text:"At the start of your turn, gain {ritual} Strength."},
+ thorns:{name:"Thorn Mail",cost:1,type:"power",art:"🌵",rar:"uncommon",fx:{thorn:3},up:{thorn:5},text:"Whenever you are attacked, deal {thorn} damage back."},
+ regen:{name:"Second Wind",cost:1,type:"power",art:"🍃",rar:"uncommon",fx:{regen:3},up:{regen:4},text:"Heal {regen} HP at the start of your turn."},
+ adrenaline:{name:"Adrenaline",cost:0,type:"skill",art:"⚡",rar:"rare",fx:{energy:1,draw:2,exhaust:1},up:{energy:2},text:"Gain {energy} Energy. Draw {draw}. Exhaust."},
+ hemokinesis:{name:"Hemokinesis",cost:1,type:"attack",art:"❤",rar:"uncommon",fx:{selfDmg:2,dmg:14},up:{dmg:18},text:"Lose {selfDmg} HP. Deal {dmg} damage."},
+ bodyslam:{name:"Body Slam",cost:1,type:"attack",art:"💥",rar:"uncommon",fx:{dmgBlock:1},up:{cost:0},text:"Deal damage equal to your Block."},
+ finisher:{name:"Finisher",cost:2,type:"attack",art:"✦",rar:"rare",fx:{dmgPerAttack:6},up:{dmgPerAttack:8},text:"Deal {dmgPerAttack} damage for each Attack played this turn."},
+ bandage:{name:"Field Dressing",cost:1,type:"skill",art:"✚",rar:"common",fx:{heal:6,exhaust:1},up:{heal:9},text:"Heal {heal} HP. Exhaust."},
+ trip:{name:"Trip",cost:0,type:"skill",art:"🦶",rar:"common",fx:{weak:2},up:{weak:3},text:"Apply {weak} Weak."},
+ intimidate:{name:"Intimidate",cost:0,type:"skill",art:"👁",rar:"common",fx:{weak:1,aoe:1,exhaust:1},up:{weak:2},text:"Apply {weak} Weak to ALL enemies. Exhaust."},
+ shockwave:{name:"Shockwave",cost:2,type:"skill",art:"〰",rar:"uncommon",fx:{weak:3,vuln:3,aoe:1,exhaust:1},up:{weak:4,vuln:4},text:"Apply {weak} Weak and {vuln} Vulnerable to ALL. Exhaust."},
+ reaper:{name:"Reaper",cost:2,type:"attack",art:"☠",rar:"rare",fx:{dmg:5,aoe:1,healPerHit:1,exhaust:1},up:{dmg:7},text:"Deal {dmg} damage to ALL enemies. Heal HP equal to unblocked damage. Exhaust."},
+};
+const RELICS=[
+ {id:"anchor",name:"⚓ Anchor",desc:"Start each combat with 10 Block."},
+ {id:"vajra",name:"◆ Vajra",desc:"Start each combat with 1 Strength."},
+ {id:"bloodvial",name:"🧪 Blood Vial",desc:"Heal 2 HP at the start of each combat."},
+ {id:"lantern",name:"🏮 Lantern",desc:"Gain 1 extra Energy on turn 1."},
+ {id:"bag",name:"🎒 Bag of Prep",desc:"Draw 2 extra cards on turn 1."},
+ {id:"horn",name:"📯 War Horn",desc:"Elites and the boss start with 2 Vulnerable."},
+ {id:"coin",name:"🪙 Old Coin",desc:"Gain 30% more Gold."},
+ {id:"feather",name:"🪶 Eternal Feather",desc:"Rest sites heal 12 extra HP."},
+ {id:"scales",name:"🐉 Bronze Scales",desc:"Start each combat with 3 Thorns."},
+ {id:"meat",name:"🍖 Meat on the Bone",desc:"If HP is at or below half after combat, heal 10."},
+ {id:"prayer",name:"📿 Prayer Wheel",desc:"Card rewards offer 4 choices."},
+ {id:"stone",name:"🗿 Oddly Smooth Stone",desc:"Gain 1 Dexterity: Block cards give +1."},
+];
+const POTIONS=[
+ {id:"fire",name:"🔥 Fire Potion",desc:"Deal 20 damage to an enemy."},
+ {id:"block",name:"🛡 Block Potion",desc:"Gain 12 Block."},
+ {id:"energy",name:"⚡ Energy Potion",desc:"Gain 2 Energy."},
+ {id:"heal",name:"✚ Healing Potion",desc:"Heal 15 HP."},
+ {id:"strength",name:"💪 Strength Potion",desc:"Gain 2 Strength this combat."},
+ {id:"poison",name:"☣ Poison Potion",desc:"Apply 8 Poison to an enemy."},
+];
+const ENEMIES={
+ cultist:{name:"Ash Cultist",art:"🧙",hp:[36,44],moves:[["buff",2],["attack",5],["attack",5],["attack",8]]},
+ slime:{name:"Ember Slime",art:"🟠",hp:[24,30],moves:[["attack",6],["debuff",1],["attack",8]]},
+ bat:{name:"Cinder Bat",art:"🦇",hp:[20,26],moves:[["attack",3,3],["attack",7],["buff",2]]},
+ golem:{name:"Rubble Golem",art:"🗿",hp:[50,60],moves:[["attack",9],["defend",10],["attack",13]]},
+ wraith:{name:"Bell Wraith",art:"👻",hp:[34,42],moves:[["attack",7],["debuff",2],["attack",11]]},
+ knight:{name:"Hollow Knight",art:"♞",hp:[56,68],moves:[["attack",10],["defend",9],["attack",6,2],["buff",2]]},
+ spider:{name:"Glass Spider",art:"🕷",hp:[28,36],moves:[["attack",5],["poison",3],["attack",8]]},
+ imp:{name:"Spark Imp",art:"👺",hp:[22,28],moves:[["attack",4,2],["buff",2],["attack",9]]},
+ elite1:{name:"The Furnace Knight",art:"♜",hp:[88,98],moves:[["attack",11],["attack",6,2],["buff",2],["attack",16]]},
+ elite2:{name:"Matriarch of Ash",art:"🦂",hp:[80,90],moves:[["poison",4],["attack",9],["attack",5,3],["debuff",2]]},
+ boss:{name:"THE NINTH BELL",art:"🔔",hp:[172,172],moves:[["attack",13],["buff",2],["attack",7,3],["debuff",2],["attack",20]]},
+};
+/* ---------- state ---------- */
+let S=null;
+function cardInst(id,up){return{id,up:!!up,uid:Math.random().toString(36).slice(2,9)}}
+function cardDef(c){const d=CARDS[c.id];const fx=Object.assign({},d.fx,c.up?d.up:{});return{name:d.name+(c.up?"+":""),cost:(c.up&&d.up&&d.up.cost!==undefined)?d.up.cost:d.cost,type:d.type,art:d.art,rar:d.rar,fx,text:d.text.replace(/\{(\w+)\}/g,(m,k)=>fx[k]!==undefined?fx[k]:m)}}
+function hasRelic(id){return S.relics.some(r=>r.id===id)}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function renderTop(){
+ if(!S){$("#topstats").innerHTML="";return}
+ $("#topstats").innerHTML=
+  `<span>❤ <span class="hpbar"><i style="width:${Math.max(0,S.hp/S.maxHp*100)}%"></i></span> <b>${S.hp}/${S.maxHp}</b></span>`+
+  `<span>🪙 <b>${S.gold}</b></span><span>🃏 <b>${S.deck.length}</b></span>`+
+  `<span>Floor <b>${S.floor+1}/13</b></span><span style="color:#8a7595">seed ${S.seed}</span>`+
+  (S.relics.length?`<span class="relics">${S.relics.map(r=>`<span class="relic" title="${r.desc}">${r.name}</span>`).join("")}</span>`:"");
+}
+function newRun(seed){
+ rngState=hashSeed(seed);
+ S={seed,hp:85,maxHp:85,gold:70,floor:0,node:null,deck:[],relics:[],potions:[pick(POTIONS)],kills:0,elites:0,turns:0,started:Date.now(),screen:"map",combat:null,log:[]};
+ ["strike","strike","strike","strike","strike","defend","defend","defend","defend","bash"].forEach(id=>S.deck.push(cardInst(id)));
+ S.map=genMap();renderTop();showMap();
+}
+function genMap(){
+ const rows=[];const types=["battle","battle","battle","event","rest","shop","treasure","battle"];
+ for(let r=0;r<12;r++){
+  const n=r===0?3:ri(2,4);const row=[];
+  for(let i=0;i<n;i++){
+   let t;
+   if(r===0)t="battle";else if(r===5)t=i===0?"treasure":pick(types);else if(r===11)t="rest";
+   else if(r===3||r===7||r===9)t=rnd()<.55?"elite":pick(types);
+   else t=pick(types);
+   row.push({type:t,row:r,col:i,done:false,next:[]});
+  }
+  rows.push(row);
+ }
+ rows.push([{type:"boss",row:12,col:0,done:false,next:[]}]);
+ for(let r=0;r<12;r++){
+  const cur=rows[r],nxt=rows[r+1];
+  cur.forEach((node,i)=>{
+   const frac=cur.length===1?.5:i/(cur.length-1);
+   const sorted=nxt.map((m,j)=>[Math.abs((nxt.length===1?.5:j/(nxt.length-1))-frac),j]).sort((a,b)=>a[0]-b[0]);
+   node.next=[sorted[0][1]];
+   if(nxt.length>1&&rnd()<.55&&sorted[1])node.next.push(sorted[1][1]);
+  });
+  nxt.forEach((m,j)=>{if(!cur.some(n=>n.next.includes(j)))cur[ri(0,cur.length-1)].next.push(j)});
+  cur.forEach(n=>n.next=[...new Set(n.next)]);
+ }
+ return rows;
+}
+const NODEICON={battle:["⚔","Battle"],elite:["💀","Elite"],rest:["🔥","Rest"],shop:["🪙","Shop"],event:["❓","Event"],treasure:["🎁","Treasure"],boss:["🔔","BOSS"]};
+function availNodes(){
+ if(!S.node)return S.map[0];
+ if(S.node.row>=12)return[];
+ return S.node.next.map(j=>S.map[S.node.row+1][j]);
+}
+function showMap(){
+ S.screen="map";renderTop();
+ const avail=availNodes();
+ let rowsHtml="";
+ [...S.map].reverse().forEach(row=>{
+  rowsHtml+=`<div class="maprow">${row.map(n=>`<div class="node ${n.type==="boss"?"boss":""} ${avail.includes(n)?"avail":""} ${n.done?"done":""}" data-r="${n.row}" data-c="${n.col}" title="${NODEICON[n.type][1]}">${NODEICON[n.type][0]}<small>${NODEICON[n.type][1]}</small></div>`).join("")}</div>`;
+ });
+ app.innerHTML=`<div class="screen"><h2 class="screenhead">THE CLIMB</h2>
+ <div class="subhead">Choose your path to the Ninth Bell. Glowing nodes are reachable.</div>
+ <div class="legend">⚔ Battle &nbsp; 💀 Elite (relic!) &nbsp; 🔥 Rest &nbsp; 🪙 Shop &nbsp; ❓ Event &nbsp; 🎁 Treasure &nbsp; 🔔 Boss</div>
+ <div class="mapwrap" id="mapwrap"><svg class="edges" id="edges"></svg>${rowsHtml}</div></div>`;
+ requestAnimationFrame(drawEdges);
+ app.querySelectorAll(".node.avail").forEach(el=>el.onclick=()=>{
+  const n=S.map[+el.dataset.r][+el.dataset.c];enterNode(n);
+ });
+}
+function drawEdges(){
+ const wrap=$("#mapwrap"),svg=$("#edges");if(!wrap||!svg)return;
+ const wr=wrap.getBoundingClientRect();let lines="";
+ S.map.forEach(row=>row.forEach(n=>{
+  const a=app.querySelector(`.node[data-r="${n.row}"][data-c="${n.col}"]`);if(!a)return;
+  const ar=a.getBoundingClientRect();
+  n.next.forEach(j=>{const b=app.querySelector(`.node[data-r="${n.row+1}"][data-c="${j}"]`);if(!b)return;const br=b.getBoundingClientRect();
+   const hot=n.done&&S.map[n.row+1][j].done;
+   lines+=`<line x1="${ar.left-wr.left+ar.width/2}" y1="${ar.top-wr.top+ar.height/2}" x2="${br.left-wr.left+br.width/2}" y2="${br.top-wr.top+br.height/2}" stroke="${hot?"#39c2a5":"#5a4070"}" stroke-width="${hot?3:2}" stroke-dasharray="5 5"/>`});
+ }));
+ svg.setAttribute("viewBox",`0 0 ${wr.width} ${wr.height}`);svg.innerHTML=lines;
+}
+window.addEventListener("resize",()=>{if(S&&S.screen==="map")drawEdges()});
+function enterNode(n){
+ S.node=n;S.floor=n.row;n.done=true;renderTop();beep(440,.1);
+ if(n.type==="battle")startCombat(encounterFor(n.row,false));
+ else if(n.type==="elite")startCombat([pick(["elite1","elite2"])],true);
+ else if(n.type==="boss")startCombat(["boss"],true,true);
+ else if(n.type==="rest")showRest();
+ else if(n.type==="shop")showShop();
+ else if(n.type==="event")showEvent();
+ else if(n.type==="treasure")showTreasure();
+}
+function encounterFor(row,elite){
+ const pool=row<3?[["cultist"],["slime","slime"],["bat","bat"],["imp"],["spider"]]
+  :row<7?[["golem"],["wraith"],["knight"],["slime","bat"],["cultist","imp"],["spider","spider"]]
+  :[["knight","bat"],["golem","imp"],["wraith","wraith"],["knight"],["golem","slime"],["cultist","cultist"]];
+ return pick(pool);
+}
+/* ---------- combat ---------- */
+function startCombat(ids,elite,boss){
+ const scale=1+S.floor*0.02;
+ const enemies=ids.map(id=>{const d=ENEMIES[id];const hp=Math.round(ri(d.hp[0],d.hp[1])*scale);
+  return{id,name:d.name,art:d.art,hp,maxHp:hp,block:0,str:0,vuln:0,weak:0,poison:0,moveIdx:ri(0,d.moves.length-1),intent:null,dead:false}});
+ if((elite||boss)&&hasRelic("horn"))enemies.forEach(e=>e.vuln+=2);
+ if(hasRelic("bloodvial"))S.hp=Math.min(S.maxHp,S.hp+2);
+ S.combat={enemies,elite:!!elite,boss:!!boss,turn:0,energy:3,block:hasRelic("anchor")?10:0,str:hasRelic("vajra")?1:0,
+  thorn:hasRelic("scales")?3:0,regen:0,ritual:0,retain:false,attacksPlayed:0,
+  draw:shuffle(S.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],selected:null,over:false};
+ enemies.forEach(rollIntent);
+ S.log=[boss?"The Ninth Bell tolls for you.":elite?"An elite blocks the way!":"Enemies approach!"];
+ S.screen="combat";beginTurn(true);renderTop();
+}
+function rollIntent(e){
+ const moves=ENEMIES[e.id].moves;e.intent=moves[e.moveIdx%moves.length];e.moveIdx++;
+}
+function intentText(e){
+ const m=e.intent;if(!m)return"";
+ if(m[0]==="attack"){const dmg=Math.max(0,Math.floor((m[1]+e.str)*(e.weak>0?.75:1)));return`⚔ ${dmg}${m[2]?"×"+m[2]:""}`}
+ if(m[0]==="defend")return`🛡 Block ${m[1]}`;
+ if(m[0]==="buff")return`⬆ Strength +${m[1]}`;
+ if(m[0]==="debuff")return`⬇ Weakens you`;
+ if(m[0]==="poison")return`☣ Poison ${m[1]}`;
+ return m[0];
+}
+function clog(msg){S.log.push(msg);if(S.log.length>40)S.log.shift()}
+function drawCards(n){
+ const c=S.combat;
+ for(let i=0;i<n;i++){
+  if(!c.draw.length){if(!c.discard.length)break;c.draw=shuffle(c.discard);c.discard=[];clog("Discard reshuffled into draw pile.")}
+  if(c.hand.length>=10){c.discard.push(c.draw.pop());clog("Hand full — a card was discarded.")}
+  else c.hand.push(c.draw.pop());
+ }
+}
+function beginTurn(first){
+ const c=S.combat;c.turn++;S.turns++;
+ if(c.regen>0&&!first){S.hp=Math.min(S.maxHp,S.hp+c.regen);clog(`Second Wind heals ${c.regen}.`)}
+ if(c.ritual>0&&!first){c.str+=c.ritual;clog(`Demon Form: +${c.ritual} Strength.`)}
+ if(!c.retain)c.block=0;c.retain=false;
+ c.energy=3+(first&&hasRelic("lantern")?1:0);c.attacksPlayed=0;c.selected=null;
+ drawCards(5+(first&&hasRelic("bag")?2:0));
+ renderCombat();
+}
+function pips(e,isHero){
+ let h="";
+ const block=isHero?S.combat.block:e.block;
+ if(block>0)h+=`<span class="pip block">🛡 ${block}</span>`;
+ const str=isHero?S.combat.str:e.str;
+ if(str)h+=`<span class="pip good">💪 ${str}</span>`;
+ if(!isHero&&e.vuln>0)h+=`<span class="pip bad">Vulnerable ${e.vuln}</span>`;
+ if(!isHero&&e.weak>0)h+=`<span class="pip bad">Weak ${e.weak}</span>`;
+ if(!isHero&&e.poison>0)h+=`<span class="pip bad">☣ ${e.poison}</span>`;
+ if(isHero&&S.combat.thorn>0)h+=`<span class="pip good">🌵 ${S.combat.thorn}</span>`;
+ if(isHero&&S.combat.regen>0)h+=`<span class="pip good">🍃 ${S.combat.regen}</span>`;
+ if(isHero&&S.combat.ritual>0)h+=`<span class="pip good">😈 ${S.combat.ritual}</span>`;
+ if(isHero&&S.poison>0)h+=`<span class="pip bad">☣ ${S.poison}</span>`;
+ if(isHero&&S.weak>0)h+=`<span class="pip bad">Weak ${S.weak}</span>`;
+ return h||"&nbsp;";
+}
+function cardHtml(c,opts){
+ opts=opts||{};const d=cardDef(c);
+ const unplay=opts.inHand&&d.cost>S.combat.energy;
+ return`<div class="card ${d.type} ${d.rar==="rare"?"rare":""} ${unplay?"unplayable":""} ${opts.selected?"selected":""}" data-uid="${c.uid}" ${opts.price!==undefined?`data-price="${opts.price}"`:""}>
+ <div class="cost">${d.cost}</div><div class="cname">${d.name}</div><div class="cart">${d.art}</div>
+ <div class="ctype">${d.type} · ${d.rar}</div><div class="ctext">${d.text}</div>
+ ${opts.key?`<div class="key">[${opts.key}]</div>`:""}${opts.price!==undefined?`<div class="ctext" style="color:var(--gold)">🪙 ${opts.price}</div>`:""}</div>`;
+}
+function renderCombat(){
+ const c=S.combat;if(!c)return;renderTop();
+ const targeting=c.selected!==null;
+ app.innerHTML=`<div class="screen">
+ <div class="arena">
+  <div class="hero" id="hero"><div class="portrait">🧝</div><div class="ename">The Bellkeeper</div>
+   <div>❤ <b>${S.hp}/${S.maxHp}</b></div><div class="pips">${pips(null,true)}</div></div>
+  <div class="enemies">${c.enemies.filter(e=>!e.dead).map((e,i)=>`
+   <div class="enemy ${targeting?"targetable":""}" data-ei="${c.enemies.indexOf(e)}">
+    <div><span class="intent ${e.intent[0]==="buff"||e.intent[0]==="defend"?"buff":""}">${intentText(e)}</span></div>
+    <div class="portrait">${e.art}</div><div class="ename">${e.name}</div>
+    <div>❤ <b>${Math.max(0,e.hp)}/${e.maxHp}</b></div>
+    <div class="hpbar" style="width:130px"><i style="width:${Math.max(0,e.hp/e.maxHp*100)}%"></i></div>
+    <div class="pips">${pips(e)}</div></div>`).join("")}</div>
+ </div>
+ <div class="combatbar">
+  <div class="energy">${[0,1,2,3,4,5].slice(0,Math.max(3,c.energy)).map(i=>`<span class="orb ${i<c.energy?"":"off"}"></span>`).join("")} ${c.energy} Energy · Turn ${c.turn}</div>
+  <div class="potions">${S.potions.map((p,i)=>`<button class="potion" data-pot="${i}" title="${p.name} — ${p.desc}">${p.name.split(" ")[0]}</button>`).join("")}</div>
+  <div class="piles">Draw ${c.draw.length} · Discard ${c.discard.length} · Exhaust ${c.exhaust.length}</div>
+  <button class="bigbtn" id="endturn" style="font-size:16px;padding:10px 26px">End Turn ⏎</button>
+ </div>
+ ${targeting?`<div class="center" style="color:#ffb3b5">Choose a target — or press Esc to cancel.</div>`:""}
+ <div class="hand">${c.hand.map((card,i)=>cardHtml(card,{inHand:true,key:i+1,selected:c.selected===card.uid})).join("")||'<div style="color:#8a7595;padding:60px">No cards in hand.</div>'}</div>
+ <div class="log" id="clog">${S.log.slice(-6).map(l=>`<div>${l}</div>`).join("")}</div>
+ </div>`;
+ const lg=$("#clog");if(lg)lg.scrollTop=lg.scrollHeight;
+ app.querySelectorAll(".hand .card").forEach(el=>el.onclick=()=>clickCard(el.dataset.uid));
+ app.querySelectorAll(".enemy").forEach(el=>el.onclick=()=>{if(c.selected)playSelected(+el.dataset.ei)});
+ app.querySelectorAll("[data-pot]").forEach(el=>el.onclick=()=>usePotion(+el.dataset.pot));
+ $("#endturn").onclick=endTurn;
+}
+function needsTarget(d){return d.type==="attack"||d.fx.poison&&!d.fx.aoe}
+function clickCard(uid){
+ const c=S.combat;const card=c.hand.find(x=>x.uid===uid);if(!card||c.over)return;
+ const d=cardDef(card);
+ if(d.cost>c.energy){toast("Not enough Energy!");beep(180,.15,"square");return}
+ const alive=c.enemies.filter(e=>!e.dead);
+ if(needsTarget(d)&&!d.fx.aoe&&alive.length>1){
+  c.selected=c.selected===uid?null:uid;sfx.play();renderCombat();return;
+ }
+ c.selected=uid;playSelected(alive.length?c.enemies.indexOf(alive[0]):0);
+}
+function floatNum(sel,text,cls){
+ const el=app.querySelector(sel);if(!el)return;
+ const f=document.createElement("div");f.className="floatnum "+(cls||"");f.textContent=text;el.appendChild(f);
+ el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),380);
+}
+function damageEnemy(e,raw,src){
+ if(e.dead)return 0;
+ let dmg=Math.max(0,Math.floor(raw*(e.vuln>0?1.5:1)));
+ const blocked=Math.min(e.block,dmg);e.block-=blocked;dmg-=blocked;
+ e.hp-=dmg;
+ const idx=S.combat.enemies.indexOf(e);
+ floatNum(`.enemy[data-ei="${idx}"]`,dmg>0?"-"+dmg:"Blocked",dmg>0?"hurt":"");
+ if(dmg>0)sfx.hit();else sfx.block();
+ if(e.hp<=0&&!e.dead){e.dead=true;S.kills++;clog(`${e.name} is destroyed!`);sfx.die()}
+ return dmg;
+}
+function damageHero(raw,src){
+ const c=S.combat;
+ let dmg=Math.max(0,raw);const blocked=Math.min(c.block,dmg);c.block-=blocked;dmg-=blocked;
+ S.hp-=dmg;
+ floatNum("#hero",dmg>0?"-"+dmg:"Blocked",dmg>0?"hurt":"");
+ if(dmg>0)sfx.hit();else sfx.block();
+ if(src&&c.thorn>0&&!src.dead){clog(`Thorns deal ${c.thorn} back to ${src.name}.`);damageEnemy(src,c.thorn)}
+ return dmg;
+}
+function playSelected(ei){
+ const c=S.combat;const idx=c.hand.findIndex(x=>x.uid===c.selected);if(idx<0)return;
+ const card=c.hand[idx],d=cardDef(card),fx=d.fx;
+ const target=c.enemies[ei]&&!c.enemies[ei].dead?c.enemies[ei]:c.enemies.find(e=>!e.dead);
+ c.hand.splice(idx,1);c.energy-=d.cost;c.selected=null;
+ if(d.type==="attack")c.attacksPlayed++;
+ clog(`You play ${d.name}.`);sfx.play();
+ if(fx.selfDmg){S.hp-=fx.selfDmg;clog(`You lose ${fx.selfDmg} HP.`)}
+ if(fx.energy)c.energy+=fx.energy;
+ let healed=0;
+ const targets=fx.aoe?c.enemies.filter(e=>!e.dead):(target?[target]:[]);
+ const hits=fx.hits||1;
+ for(let h=0;h<hits;h++)for(const e of[...targets]){
+  if(fx.dmg!==undefined)healed+=damageEnemy(e,(fx.dmg+c.str)*(S.weak>0?.75:1));
+  if(fx.dmgBlock)healed+=damageEnemy(e,c.block);
+  if(fx.dmgPerAttack)healed+=damageEnemy(e,fx.dmgPerAttack*(c.attacksPlayed-1)+c.str);
+ }
+ for(const e of targets){
+  if(fx.vuln)e.vuln+=fx.vuln;
+  if(fx.weak)e.weak+=fx.weak;
+  if(fx.poison)e.poison+=fx.poison;
+ }
+ if(fx.healPerHit&&healed>0){S.hp=Math.min(S.maxHp,S.hp+healed);clog(`Reaper heals ${healed}.`)}
+ if(fx.block)c.block+=fx.block+(hasRelic("stone")?1:0);
+ if(fx.blockPerCard)c.block+=fx.blockPerCard*c.hand.length;
+ if(fx.retainBlock)c.retain=true;
+ if(fx.str)c.str+=fx.str;
+ if(fx.thorn)c.thorn+=fx.thorn;
+ if(fx.regen)c.regen+=fx.regen;
+ if(fx.ritual)c.ritual+=fx.ritual;
+ if(fx.heal){S.hp=Math.min(S.maxHp,S.hp+fx.heal);sfx.heal()}
+ if(fx.draw)drawCards(fx.draw);
+ if(d.type==="power"||fx.exhaust)c.exhaust.push(card);else c.discard.push(card);
+ renderCombat();checkCombatEnd();
+}
+function usePotion(i){
+ const c=S.combat,p=S.potions[i];if(!p||c.over)return;
+ const target=c.enemies.find(e=>!e.dead);
+ if(p.id==="fire"&&target)damageEnemy(target,20);
+ else if(p.id==="block")c.block+=12;
+ else if(p.id==="energy")c.energy+=2;
+ else if(p.id==="heal"){S.hp=Math.min(S.maxHp,S.hp+15);sfx.heal()}
+ else if(p.id==="strength")c.str+=2;
+ else if(p.id==="poison"&&target)target.poison+=8;
+ clog(`You drink ${p.name}.`);S.potions.splice(i,1);renderCombat();checkCombatEnd();
+}
+function endTurn(){
+ const c=S.combat;if(!c||c.over)return;
+ c.discard.push(...c.hand);c.hand=[];c.selected=null;
+ /* poison ticks, then enemies act */
+ for(const e of c.enemies){
+  if(e.dead)continue;
+  if(e.poison>0){e.hp-=e.poison;clog(`${e.name} takes ${e.poison} poison damage.`);e.poison--;if(e.hp<=0){e.dead=true;S.kills++;clog(`${e.name} melts away!`)}}
+ }
+ if(checkCombatEnd())return;
+ if(S.poison>0){S.hp-=S.poison;clog(`Poison deals ${S.poison} to you.`);S.poison--;if(S.hp<=0)return gameOver()}
+ for(const e of c.enemies){
+  if(e.dead)continue;
+  const m=e.intent;
+  if(m[0]==="attack"){const per=Math.max(0,Math.floor((m[1]+e.str)*(e.weak>0?.75:1)));
+   for(let h=0;h<(m[2]||1);h++){damageHero(per,e);if(S.hp<=0)return gameOver();if(e.dead)break}
+   clog(`${e.name} attacks for ${per}${m[2]?"×"+m[2]:""}.`)}
+  else if(m[0]==="defend"){e.block+=m[1];clog(`${e.name} gains ${m[1]} Block.`)}
+  else if(m[0]==="buff"){e.str+=m[1];clog(`${e.name} gains ${m[1]} Strength.`)}
+  else if(m[0]==="debuff"){S.weak=(S.weak||0)+m[1];clog(`${e.name} weakens you.`)}
+  else if(m[0]==="poison"){S.poison=(S.poison||0)+m[1];clog(`${e.name} poisons you (${m[1]}).`)}
+  if(e.vuln>0)e.vuln--;if(e.weak>0)e.weak--;
+  rollIntent(e);
+ }
+ if(S.weak>0)S.weak--;
+ if(checkCombatEnd())return;
+ beginTurn(false);
+}
+function checkCombatEnd(){
+ const c=S.combat;
+ if(S.hp<=0){gameOver();return true}
+ if(c.enemies.every(e=>e.dead)){c.over=true;combatWon();return true}
+ return false;
+}
+/* ---------- rewards & nodes ---------- */
+function rewardCards(n){
+ const pool=Object.keys(CARDS).filter(id=>CARDS[id].rar!=="starter");
+ const out=[];
+ for(let i=0;i<n;i++){
+  const roll=rnd();const rar=roll<.12?"rare":roll<.45?"uncommon":"common";
+  const cand=pool.filter(id=>CARDS[id].rar===rar&&!out.includes(id));
+  out.push(pick(cand.length?cand:pool));
+ }
+ return out;
+}
+function gainGold(n){const g=Math.round(n*(hasRelic("coin")?1.3:1));S.gold+=g;sfx.coin();return g}
+function gainRelic(){
+ const cand=RELICS.filter(r=>!S.relics.some(x=>x.id===r.id));
+ if(!cand.length){gainGold(60);return null}
+ const r=pick(cand);S.relics.push(r);return r;
+}
+function combatWon(){
+ const c=S.combat;S.poison=0;S.weak=0;
+ if(c.boss)return victory();
+ if(c.elite)S.elites++;
+ S.hp=Math.min(S.maxHp,S.hp+6); /* catch your breath after a fight */
+ if(hasRelic("meat")&&S.hp<=S.maxHp/2){S.hp=Math.min(S.maxHp,S.hp+10);toast("🍖 Meat on the Bone heals 10")}
+ const gold=gainGold(c.elite?ri(45,65):ri(16,30));
+ const relic=c.elite?gainRelic():null;
+ const potionDrop=rnd()<.35&&S.potions.length<3?pick(POTIONS):null;
+ if(potionDrop)S.potions.push(potionDrop);
+ const choices=rewardCards(hasRelic("prayer")?4:3);
+ S.screen="reward";renderTop();
+ app.innerHTML=`<div class="screen"><h2 class="screenhead">VICTORY</h2>
+ <div class="subhead">Spoils: 🪙 ${gold} gold${relic?` · Relic: <b>${relic.name}</b> (${relic.desc})`:""}${potionDrop?` · Potion: ${potionDrop.name}`:""}</div>
+ <div class="center">Choose a card to add to your deck — or skip to keep it lean.</div>
+ <div class="choices">${choices.map(id=>cardHtml(cardInst(id))).join("")}</div>
+ <div class="center"><button id="skip">Skip card →</button></div></div>`;
+ app.querySelectorAll(".choices .card").forEach((el,i)=>el.onclick=()=>{
+  S.deck.push(cardInst(choices[i]));toast(`Added ${CARDS[choices[i]].name}`);sfx.coin();showMap();
+ });
+ $("#skip").onclick=showMap;
+}
+function showRest(){
+ S.screen="rest";renderTop();
+ const healAmt=Math.floor(S.maxHp*.35)+(hasRelic("feather")?12:0);
+ app.innerHTML=`<div class="screen"><div class="panel"><h3>🔥 REST SITE</h3>
+ <p>A brazier still burns in the ash. The bell is quiet — for now. (HP ${S.hp}/${S.maxHp})</p>
+ <button class="optbtn" id="heal">Rest — heal ${healAmt} HP</button>
+ <button class="optbtn" id="smith">Smith — upgrade a card</button>
+ <button class="optbtn" id="dig">Dig through the ash — gain 25 gold, lose 4 HP</button></div></div>`;
+ $("#heal").onclick=()=>{S.hp=Math.min(S.maxHp,S.hp+healAmt);sfx.heal();toast(`Healed to ${S.hp} HP`);showMap()};
+ $("#dig").onclick=()=>{S.hp-=4;gainGold(25);if(S.hp<=0)return gameOver();showMap()};
+ $("#smith").onclick=()=>pickFromDeck(c=>!c.up,"Choose a card to upgrade",c=>{c.up=true;toast(`${CARDS[c.id].name} upgraded!`);showMap()});
+}
+function pickFromDeck(filter,title,cb){
+ const cand=S.deck.filter(filter);
+ overlay.innerHTML=`<div class="modal"><div class="modalbox"><h3 style="color:var(--gold);text-align:center">${title}</h3>
+ <div class="deckgrid">${cand.map(c=>cardHtml(c)).join("")||"<p>No eligible cards.</p>"}</div>
+ <div class="center"><button id="cancelpick">Cancel</button></div></div></div>`;
+ overlay.querySelectorAll(".card").forEach((el,i)=>{el.style.cursor="pointer";el.onclick=()=>{overlay.innerHTML="";cb(cand[i])}});
+ $("#cancelpick").onclick=()=>overlay.innerHTML="";
+}
+function showShop(){
+ S.screen="shop";
+ const stock=rewardCards(4).map(id=>({id,price:CARDS[id].rar==="rare"?ri(140,175):CARDS[id].rar==="uncommon"?ri(70,95):ri(40,60),sold:false}));
+ const relicCand=RELICS.filter(r=>!S.relics.some(x=>x.id===r.id));
+ const shopRelic=relicCand.length?{r:pick(relicCand),price:ri(130,170),sold:false}:null;
+ let removeCost=75;
+ function draw(){
+  renderTop();
+  app.innerHTML=`<div class="screen"><h2 class="screenhead">🪙 THE ASH MERCHANT</h2>
+  <div class="subhead">"Cards, relics, and forgetting — all fairly priced." You have 🪙 ${S.gold}.</div>
+  <div class="shopgrid">${stock.map((s,i)=>s.sold?`<div class="card" style="opacity:.3"><div class="cname">SOLD</div></div>`:cardHtml(cardInst(s.id),{price:s.price})).join("")}</div>
+  <div class="center">
+   ${shopRelic&&!shopRelic.sold?`<button id="buyrelic">Buy ${shopRelic.r.name} (${shopRelic.r.desc}) — 🪙 ${shopRelic.price}</button>`:""}
+   <button id="removecard">Remove a card from your deck — 🪙 ${removeCost}</button>
+   <button id="buypotion">Buy a random potion — 🪙 45</button>
+   <button class="bigbtn" id="leave" style="font-size:16px;padding:10px 26px">Leave →</button>
+  </div></div>`;
+  app.querySelectorAll(".shopgrid .card[data-price]").forEach(el=>{
+   const i=[...app.querySelectorAll(".shopgrid .card")].indexOf(el);
+   el.onclick=()=>{const s=stock[i];if(!s||s.sold)return;
+    if(S.gold<s.price)return toast("Not enough gold!");
+    S.gold-=s.price;s.sold=true;S.deck.push(cardInst(s.id));sfx.coin();toast(`Bought ${CARDS[s.id].name}`);draw()};
+  });
+  const br=$("#buyrelic");if(br)br.onclick=()=>{if(S.gold<shopRelic.price)return toast("Not enough gold!");
+   S.gold-=shopRelic.price;shopRelic.sold=true;S.relics.push(shopRelic.r);sfx.coin();draw()};
+  $("#removecard").onclick=()=>{if(S.gold<removeCost)return toast("Not enough gold!");
+   pickFromDeck(()=>true,"Choose a card to remove forever",c=>{
+    S.gold-=removeCost;removeCost+=25;S.deck=S.deck.filter(x=>x!==c);toast(`Removed ${CARDS[c.id].name}`);draw()})};
+  $("#buypotion").onclick=()=>{if(S.potions.length>=3)return toast("Potion belt full (3)!");
+   if(S.gold<45)return toast("Not enough gold!");
+   S.gold-=45;const p=pick(POTIONS);S.potions.push(p);sfx.coin();toast(`Got ${p.name}`);draw()};
+  $("#leave").onclick=showMap;
+ }
+ draw();
+}
+function showTreasure(){
+ S.screen="treasure";const g=gainGold(ri(35,60));const relic=rnd()<.6?gainRelic():null;renderTop();
+ app.innerHTML=`<div class="screen"><div class="panel center"><div style="font-size:80px">🎁</div>
+ <h3>A CACHE IN THE ASH</h3><p>You pry open a soot-black chest: 🪙 ${g} gold${relic?` and <b>${relic.name}</b> — ${relic.desc}`:""}.</p>
+ <p style="margin-top:14px"><button class="bigbtn" id="cont">Continue →</button></p></div></div>`;
+ $("#cont").onclick=showMap;
+}
+const EVENTS=[
+ {title:"The Weeping Statue",art:"🗿",text:"A statue of the first Bellkeeper weeps molten gold.",
+  opts:[["Drink the gold — gain 90 gold, lose 8 HP",()=>{gainGold(90);S.hp-=8}],
+        ["Pray — heal 14 HP",()=>{S.hp=Math.min(S.maxHp,S.hp+14);sfx.heal()}],
+        ["Walk away",()=>{}]]},
+ {title:"A Forgotten Forge",art:"⚒",text:"The coals are still warm. One card could be reforged — or melted down.",
+  opts:[["Upgrade a random card",()=>{const c=pick(S.deck.filter(x=>!x.up));if(c){c.up=true;toast(CARDS[c.id].name+" upgraded!")}}],
+        ["Melt a card into 50 gold",()=>{const c=pick(S.deck);S.deck=S.deck.filter(x=>x!==c);gainGold(50);toast("Melted "+CARDS[c.id].name)}],
+        ["Leave it cold",()=>{}]]},
+ {title:"The Gambler's Ghost",art:"🎲",text:"\"One roll, Bellkeeper. The bell decides.\"",
+  opts:[["Roll — 50%: gain 120 gold; else lose 12 HP",()=>{if(rnd()<.5){gainGold(120);toast("The bell favors you! +120 gold")}else{S.hp-=12;toast("The bell tolls against you. -12 HP")}}],
+        ["Refuse the game",()=>{}]]},
+ {title:"Shrine of Thorns",art:"🌹",text:"Offer blood, receive power. The thorns are patient.",
+  opts:[["Offer 10 HP — gain a relic",()=>{S.hp-=10;const r=gainRelic();if(r)toast("Gained "+r.name)}],
+        ["Offer 5 HP — add a rare card",()=>{S.hp-=5;const id=pick(rewardCards(6).filter(x=>CARDS[x].rar==="rare"))||"bludgeon";S.deck.push(cardInst(id));toast("Added "+CARDS[id].name)}],
+        ["Bow and leave",()=>{}]]},
+ {title:"A Lost Pilgrim",art:"🧕",text:"She trades supplies for stories of the climb.",
+  opts:[["Trade 40 gold — heal 25 HP",()=>{if(S.gold>=40){S.gold-=40;S.hp=Math.min(S.maxHp,S.hp+25);sfx.heal()}else toast("Not enough gold")}],
+        ["Share your story — gain a potion",()=>{if(S.potions.length<3)S.potions.push(pick(POTIONS));else gainGold(30)}],
+        ["Wish her well",()=>{}]]},
+];
+function showEvent(){
+ S.screen="event";const ev=pick(EVENTS);renderTop();
+ app.innerHTML=`<div class="screen"><div class="panel"><div class="center" style="font-size:72px">${ev.art}</div>
+ <h3 class="center">${ev.title}</h3><p class="center">${ev.text}</p>
+ ${ev.opts.map((o,i)=>`<button class="optbtn" data-ev="${i}">${o[0]}</button>`).join("")}</div></div>`;
+ app.querySelectorAll("[data-ev]").forEach(el=>el.onclick=()=>{
+  ev.opts[+el.dataset.ev][1]();renderTop();
+  if(S.hp<=0)return gameOver();
+  showMap();
+ });
+}
+function runStats(){
+ const mins=Math.max(1,Math.round((Date.now()-S.started)/60000));
+ return`Seed <b>${S.seed}</b> · Floors climbed <b>${S.floor+1}</b> · Enemies destroyed <b>${S.kills}</b> · Elites slain <b>${S.elites}</b> · Deck <b>${S.deck.length} cards</b> · Relics <b>${S.relics.length}</b> · Turns <b>${S.turns}</b> · Time <b>${mins} min</b>`;
+}
+function victory(){
+ S.screen="win";sfx.win();renderTop();
+ const score=S.hp*10+S.gold+S.kills*25+S.elites*150+S.relics.length*80;
+ app.innerHTML=`<div class="screen"><div class="endtitle win">🔔 THE BELL FALLS SILENT</div>
+ <p class="lore">The Ninth Bell cracks, and for the first time in a century, dawn comes to Emberfall without a toll. You are the last Bellkeeper — and the first free one.</p>
+ <div class="panel center"><h3>RUN COMPLETE</h3><p>${runStats()}</p><p style="font-size:22px;color:var(--gold)">Score: ${score}</p></div>
+ <div class="center"><button class="bigbtn" id="again">Climb Again</button></div></div>`;
+ $("#again").onclick=()=>showTitle();
+}
+function gameOver(){
+ if(S.screen==="lose")return;S.screen="lose";sfx.die();renderTop();
+ app.innerHTML=`<div class="screen"><div class="endtitle lose">☠ THE BELL TOLLS FOR YOU</div>
+ <p class="lore">Ash settles over another Bellkeeper on floor ${S.floor+1}. But the climb remembers — every seed is a new attempt.</p>
+ <div class="panel center"><h3>RUN ENDED</h3><p>${runStats()}</p></div>
+ <div class="center"><button class="bigbtn" id="again">Try Again</button></div></div>`;
+ $("#again").onclick=()=>showTitle();
+}
+/* ---------- deck viewer / keyboard / title ---------- */
+$("#deckbtn").onclick=()=>{
+ if(!S)return toast("Start a run first.");
+ const sorted=[...S.deck].sort((a,b)=>cardDef(a).cost-cardDef(b).cost||CARDS[a.id].name.localeCompare(CARDS[b.id].name));
+ overlay.innerHTML=`<div class="modal"><div class="modalbox"><h3 style="color:var(--gold);text-align:center">YOUR DECK (${S.deck.length})</h3>
+ <div class="deckgrid">${sorted.map(c=>cardHtml(c)).join("")}</div>
+ <div class="center"><button id="closedeck">Close (Esc)</button></div></div></div>`;
+ $("#closedeck").onclick=()=>overlay.innerHTML="";
+};
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){overlay.innerHTML="";if(S&&S.combat&&S.combat.selected){S.combat.selected=null;renderCombat()}return}
+ if(e.key.toLowerCase()==="m"){$("#mutebtn").click();return}
+ if(!S||S.screen!=="combat")return;
+ if(e.key===" "||e.key==="Enter"){e.preventDefault();endTurn();return}
+ const n=parseInt(e.key);
+ if(n>=1&&n<=S.combat.hand.length)clickCard(S.combat.hand[n-1].uid);
+});
+function showTitle(){
+ S=null;renderTop();
+ const param=new URLSearchParams(location.search).get("seed");
+ app.innerHTML=`<div class="screen"><h1 class="title">EMBERFALL</h1>
+ <div class="subtitle">ASHES OF THE NINTH BELL</div>
+ <p class="lore">Eight bells have fallen. The ninth still tolls above the ash-choked tower, and every toll unmakes a little more of the world. You are the Bellkeeper. Build your deck, choose your path, and silence it — or become part of the ash.</p>
+ <div class="center"><button class="bigbtn" id="start">⚔ BEGIN THE CLIMB</button></div>
+ <div class="seedbox"><label>Seed</label><input id="seedin" value="${param||Math.random().toString(36).slice(2,8).toUpperCase()}">
+ <button id="dice">🎲 Random</button><span style="color:#8a7595">same seed = same tower</span></div>
+ <div class="howto"><h3>HOW TO PLAY</h3>
+ 🗺 Pick a glowing node on the branching map — battles, elites, rests, shops, events.<br>
+ 🃏 In combat you have <b>3 Energy</b> and draw 5 cards each turn. Click a card (or press <kbd>1</kbd>–<kbd>9</kbd>); attack cards then ask for a target when several enemies stand. <kbd>Space</kbd> ends your turn.<br>
+ 👁 Enemy <b>intents</b> are shown above them — block the big hits, race the buffs.<br>
+ 🔥 After each fight, add 1 of 3 cards. Elites drop <b>relics</b>. Rest to heal or upgrade. Thin your deck at shops.<br>
+ 🔔 Survive 12 floors and destroy <b>The Ninth Bell</b>. HP carries between fights — there is no second chance.</div></div>`;
+ $("#dice").onclick=()=>{$("#seedin").value=Math.random().toString(36).slice(2,8).toUpperCase()};
+ $("#start").onclick=()=>newRun($("#seedin").value.trim()||"EMBER");
+}
+showTitle();
+/* hooks for automated play-testing */
+window.G={get S(){return S},newRun,enterNode,availNodes,clickCard,endTurn,showMap,
+ autoplayStep(){ /* one greedy action; returns screen name */
+  if(!S)return"title";
+  if(S.screen==="map"){const a=availNodes();
+   const want=S.hp<38?a.find(n=>n.type==="rest")||a.find(n=>n.type!=="elite"):a.find(n=>n.type==="elite")||a[0];
+   if(a.length)enterNode(want||a[0]);return S.screen}
+  if(S.screen==="combat"){const c=S.combat;let played=true,guard=0;
+   while(played&&guard++<14){played=false;
+    if(c.selected){const alive=c.enemies.map((e,i)=>[e,i]).filter(x=>!x[0].dead).sort((x,y)=>x[0].hp-y[0].hp);
+     if(alive.length)playSelected(alive[0][1]);played=true;continue}
+    const incoming=c.enemies.filter(e=>!e.dead&&e.intent[0]==="attack").reduce((s,e)=>s+e.intent[1]*(e.intent[2]||1),0);
+    const sorted=[...c.hand].sort((x,y)=>{
+     const dx=cardDef(x),dy=cardDef(y);
+     const score=d=>(d.type==="power"?30:0)+(incoming>9&&d.fx.block?25:0)+(d.fx.dmg?d.fx.dmg*(d.fx.hits||1):0)+(d.fx.block?d.fx.block*.7:0)+(d.fx.draw?4:0)-(d.fx.selfDmg?8:0);
+     return score(dy)-score(dx)});
+    for(const card of sorted){if(cardDef(card).cost<=c.energy&&S.hp>10){clickCard(card.uid);played=true;break}}
+    if(S.screen!=="combat")return S.screen}
+   if(S.screen==="combat")endTurn();return S.screen}
+  const btn=app.querySelector(".choices .card.rare")||app.querySelector(".choices .card")||$("#skip")||$("#cont")||$("#leave")||$("#heal")||app.querySelector("[data-ev]");
+  if(btn)btn.click();return S.screen;
+ }};
+</script>
+</body></html>
